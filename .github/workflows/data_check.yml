@@ -1,0 +1,35 @@
+name: Daily data check
+
+# The Mumbai server loads the data at 08:00 IST (see deploy/). This runs two hours
+# later, from GitHub, and fails (GitHub then emails you) if today's load didn't
+# arrive or a data test breaks. data.gov.in refuses connections from outside India,
+# so nothing here downloads from it; it only reads MotherDuck.
+
+on:
+  schedule:
+    - cron: "30 4 * * *"   # 04:30 UTC = 10:00 IST
+  workflow_dispatch: {}     # adds a "Run workflow" button in the Actions tab
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
+      DUCKDB_PATH: md:mandi
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Did today's load arrive?
+        run: python -m pipeline.dbt source freshness
+
+      - name: Data tests
+        run: python -m pipeline.dbt test
