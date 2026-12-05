@@ -1,0 +1,96 @@
+version: 2
+
+models:
+  - name: dim_market
+    description: One row per mandi.
+    columns:
+      - name: market_id
+        data_tests: [unique, not_null]
+
+  - name: dim_commodity
+    description: One row per crop.
+    columns:
+      - name: commodity_id
+        data_tests: [unique, not_null]
+
+  - name: fct_daily_price
+    description: One row per mandi, crop, variety, grade and day (valid prices only).
+    columns:
+      - name: market_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_market'), field: market_id}}
+      - name: commodity_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_commodity'), field: commodity_id}}
+      - name: price_date
+        data_tests: [not_null]
+
+  - name: mart_price_signals
+    description: >
+      One row per mandi, crop and day, with the 7-day average, the mandi's own median
+      over the previous 30 days, and whether today's price is an alert.
+    columns:
+      - name: modal_price
+        description: Median modal price across the varieties reported that day (₹/quintal).
+        data_tests: [not_null]
+      - name: pct_vs_prev_30d_median
+        description: How far today's price is from the previous 30-day median, in %.
+      - name: is_price_alert
+        data_tests: [not_null]
+      - name: price_direction
+        data_tests:
+          - accepted_values: {arguments: {values: ['up', 'down', 'flat']}}
+
+  - name: mart_district_spread
+    description: Price gap between the best- and worst-paying mandis in a district, per crop and day.
+    columns:
+      - name: mandis_reporting
+        data_tests: [not_null]
+
+unit_tests:
+  - name: alert_needs_a_big_move_and_enough_history
+    description: >
+      Lasalgaon reports a steady ₹1,000 for six days, then ₹1,400 (+40%, above the 25%
+      threshold): only day 7 is an alert. Pimpalgaon jumps +50% too, but has only three
+      earlier days of history (fewer than 5), so it is not an alert.
+    model: mart_price_signals
+    overrides:
+      vars:
+        alert_threshold_pct: 25
+        min_history_days: 5
+    given:
+      - input: ref('fct_daily_price')
+        rows:
+          - {market_id: m1, commodity_id: c1, price_date: '2026-11-01', variety: Red, grade: FAQ, min_price: 900, max_price: 1100, modal_price: 1000, source_dataset: history}
+          - {market_id: m1, commodity_id: c1, price_date: '2026-11-02', variety: Red, grade: FAQ, min_price: 900, max_price: 1100, modal_price: 1000, source_dataset: history}
+          - {market_id: m1, commodity_id: c1, price_date: '2026-11-03', variety: Red, grade: FAQ, min_price: 900, max_price: 1100, modal_price: 1000, source_dataset: history}
+          - {market_id: m1, commodity_id: c1, price_date: '2026-11-04', variety: Red, grade: FAQ, min_price: 900, max_price: 1100, modal_price: 1000, source_dataset: history}
+          - {market_id: m1, commodity_id: c1, price_date: '2026-11-05', variety: Red, grade: FAQ, min_price: 900, max_price: 1100, modal_price: 1000, source_dataset: history}
+          - {market_id: m1, commodity_id: c1, price_date: '2026-11-06', variety: Red, grade: FAQ, min_price: 900, max_price: 1100, modal_price: 1000, source_dataset: history}
+          - {market_id: m1, commodity_id: c1, price_date: '2026-11-07', variety: Red, grade: FAQ, min_price: 1300, max_price: 1500, modal_price: 1400, source_dataset: current}
+          - {market_id: m2, commodity_id: c1, price_date: '2026-11-04', variety: Red, grade: FAQ, min_price: 900, max_price: 1100, modal_price: 1000, source_dataset: history}
+          - {market_id: m2, commodity_id: c1, price_date: '2026-11-05', variety: Red, grade: FAQ, min_price: 900, max_price: 1100, modal_price: 1000, source_dataset: history}
+          - {market_id: m2, commodity_id: c1, price_date: '2026-11-06', variety: Red, grade: FAQ, min_price: 900, max_price: 1100, modal_price: 1000, source_dataset: history}
+          - {market_id: m2, commodity_id: c1, price_date: '2026-11-07', variety: Red, grade: FAQ, min_price: 1400, max_price: 1600, modal_price: 1500, source_dataset: current}
+      - input: ref('dim_market')
+        rows:
+          - {market_id: m1, state: Maharashtra, district: Nashik, market: Lasalgaon}
+          - {market_id: m2, state: Maharashtra, district: Nashik, market: Pimpalgaon}
+      - input: ref('dim_commodity')
+        rows:
+          - {commodity_id: c1, commodity: Onion}
+    expect:
+      rows:
+        - {market: Lasalgaon, price_date: '2026-11-01', is_price_alert: false}
+        - {market: Lasalgaon, price_date: '2026-11-02', is_price_alert: false}
+        - {market: Lasalgaon, price_date: '2026-11-03', is_price_alert: false}
+        - {market: Lasalgaon, price_date: '2026-11-04', is_price_alert: false}
+        - {market: Lasalgaon, price_date: '2026-11-05', is_price_alert: false}
+        - {market: Lasalgaon, price_date: '2026-11-06', is_price_alert: false}
+        - {market: Lasalgaon, price_date: '2026-11-07', is_price_alert: true}
+        - {market: Pimpalgaon, price_date: '2026-11-04', is_price_alert: false}
+        - {market: Pimpalgaon, price_date: '2026-11-05', is_price_alert: false}
+        - {market: Pimpalgaon, price_date: '2026-11-06', is_price_alert: false}
+        - {market: Pimpalgaon, price_date: '2026-11-07', is_price_alert: false}

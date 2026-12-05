@@ -1,0 +1,7 @@
+# Streamlit Community Cloud installs these for the app.
+# Keep duckdb on the same version as ../requirements.txt: MotherDuck only works
+# with DuckDB versions it supports, and both sides must read the same database.
+streamlit==1.50.0
+duckdb==1.4.5
+pandas==2.3.3
+altair==5.5.0

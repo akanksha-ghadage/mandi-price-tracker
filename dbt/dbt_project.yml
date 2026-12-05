@@ -1,0 +1,36 @@
+name: mandi
+version: "1.0.0"
+config-version: 2
+profile: mandi
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # A price is an alert when it is at least this % above or below the mandi's own
+  # median over the previous 30 days...
+  alert_threshold_pct: 25
+  # ...and the mandi reported on at least this many of those 30 days.
+  min_history_days: 5
+
+models:
+  mandi:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  mandi:
+    +schema: staging
+    +column_types:
+      source_state: varchar
+      state: varchar
+      source_district: varchar
+      district: varchar

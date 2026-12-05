@@ -1,0 +1,9 @@
+# DUCKDB_PATH is set by `python -m pipeline.dbt` / `pipeline.run_all`:
+# an absolute path to data/mandi.duckdb locally, or md:mandi for MotherDuck.
+mandi:
+  target: default
+  outputs:
+    default:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '../data/mandi.duckdb') }}"
+      threads: 4

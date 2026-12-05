@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: stg_mandi_prices
+    description: >
+      One clean row per price report (mandi x crop x variety x grade x day).
+      Names trimmed and renamed places mapped, prices cast to numbers, duplicates
+      removed. Rows with impossible prices are kept but flagged is_valid_price = false.
+    columns:
+      - name: price_date
+        description: The day the produce arrived at the mandi.
+        data_tests: [not_null]
+      - name: state
+        data_tests: [not_null]
+      - name: district
+        data_tests: [not_null]
+      - name: market
+        description: Mandi (APMC market) name.
+        data_tests: [not_null]
+      - name: commodity
+        data_tests: [not_null]
+      - name: modal_price
+        description: The most common trading price that day, in ₹ per quintal (100 kg).
+      - name: is_valid_price
+        description: True when modal price > 0 and min <= modal <= max.
+        data_tests: [not_null]
+
+seeds:
+  - name: state_name_map
+    description: Old state names in Agmarknet data mapped to the current name. Add rows as you find them.
+  - name: district_name_map
+    description: Old district names mapped to the current name, per state. Add rows as you find them.
