@@ -1,8 +1,9 @@
 name: Daily data check
 
-# The Mumbai server loads the data at 08:00 IST (see deploy/). This runs two hours
-# later, from GitHub, and fails (GitHub then emails you) if today's load didn't
-# arrive or a data test breaks. data.gov.in refuses connections from outside India,
+# A Mac in India loads the data at 08:00 IST (see deploy/). This runs two hours
+# later, from GitHub, and fails (GitHub then emails you) if no load has arrived for
+# over two days (dbt source freshness: warn after 30 hours, error after 54) or a
+# data test breaks. data.gov.in refuses connections from outside India,
 # so nothing here downloads from it; it only reads MotherDuck.
 
 on:

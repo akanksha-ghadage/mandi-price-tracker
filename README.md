@@ -24,7 +24,7 @@ The government publishes daily prices from thousands of mandis on Agmarknet. The
 
 ```mermaid
 flowchart LR
-    A[data.gov.in API<br/>Agmarknet prices] -->|Python, 08:00 IST<br/>server in Mumbai| B[(DuckDB / MotherDuck<br/>raw.mandi_prices)]
+    A[data.gov.in API<br/>Agmarknet prices] -->|Python, 08:00 IST<br/>on a Mac in India| B[(DuckDB / MotherDuck<br/>raw.mandi_prices)]
     B --> C[dbt: clean, model, test]
     C --> D[(marts)]
     D --> E[Streamlit app<br/>public]
@@ -39,7 +39,7 @@ flowchart LR
 | Test | `dbt/tests/`, `dbt/models/**/schema.yml`, `tests/` | dbt data tests, a dbt unit test for the alert rule, and pytest for the Python code. |
 | Serve | `app/streamlit_app.py` | Public web app on Streamlit Community Cloud. |
 | Alert | `pipeline/alerts.py` | Sends new alerts to Telegram, and remembers what it sent. |
-| Schedule | `deploy/daily.sh` | cron on a small server in Mumbai runs load, model and alert at 08:00 IST every day. |
+| Schedule | `deploy/daily.sh` | launchd on a Mac in India runs load, model and alert at 08:00 IST and at login (`deploy/install_mac_schedule.sh`). |
 | Check | `.github/workflows/` | GitHub Actions runs the tests on every push, and at 10:00 IST checks that today's data arrived and passes the data tests. |
 
 ## Project layout
@@ -50,7 +50,7 @@ dbt/             dbt project: staging and mart models, seeds, data tests, unit t
 app/             Streamlit app (and its own small requirements.txt for Streamlit Cloud)
 tests/           pytest unit tests for the Python code
 .github/         tests on every push, and the daily data check
-deploy/          the server's one-time setup and its daily job
+deploy/          the daily job and the script that schedules it on a Mac
 config.yml       which states and crops to backfill and alert on
 ```
 
@@ -69,7 +69,7 @@ Prices are in ₹ per quintal (100 kg). The *modal price* is the price most trad
 
 | Problem | Example | Fix |
 |---|---|---|
-| data.gov.in refuses connections from outside India | From GitHub Actions (US servers) the first request timed out on connect; from India it answers in under a second | The download runs on a server in Mumbai; GitHub only tests and checks |
+| data.gov.in refuses connections from outside India | From GitHub Actions (US servers) the first request timed out on connect; from India it answers in under a second | The download runs on a Mac in India; GitHub only tests and checks |
 | The API silently drops Python's default user agent | Requests hang until they time out; the same URL works in curl | The client sends its own `User-Agent` (and a test checks it) |
 | Slow, sometimes empty replies | ~6 seconds a request; occasional empty body | Retries with back-off |
 | Stray spaces in names | `'APMC Vaijpur '`, `'Pune(Khadiki) '` | Trimmed in `stg_mandi_prices` |
@@ -126,21 +126,22 @@ Other useful commands: `python -m pipeline.dbt test` (data tests only), `python 
 
 1. **Database:** sign up at [MotherDuck](https://motherduck.com) (free plan) and create an access token.
 2. **GitHub:** push this repo (public). Under *Settings → Secrets and variables → Actions*, add `MOTHERDUCK_TOKEN` for the daily data check.
-3. **Server in India:** data.gov.in refuses connections from abroad, so GitHub Actions can't download the prices. Create a small Ubuntu 24.04 server in India (this project uses Oracle Cloud's Always Free tier in Mumbai), then on it run:
+3. **Daily job, from India:** data.gov.in refuses connections from abroad, so GitHub Actions can't download the prices. This project runs the job on a Mac with launchd. Set `DUCKDB_PATH=md:mandi` and your keys in `.env`, load the history once with `python -m pipeline.backfill`, then schedule the job:
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/akanksha-ghadage/mandi-price-tracker/main/deploy/setup_server.sh | bash
+   bash deploy/install_mac_schedule.sh
    ```
-   Copy your `.env` into `~/mandi-price-tracker` with `DUCKDB_PATH=md:mandi`, load the history once with `.venv/bin/python -m pipeline.backfill`, and test the daily job with `deploy/daily.sh`. cron then runs it every morning at 08:00 IST, and it pulls any code you push to GitHub before it runs.
+   It runs every day at 08:00 and at login, and if the Mac is asleep at 08:00 it runs when it wakes. Each run reloads the last 7 days, so days the Mac was off fill in by themselves. Its log is `logs/daily.log`. For a job that runs even when the laptop is off, put `deploy/daily.sh` on a small always-on server in India and run it from cron.
 4. **App:** on [Streamlit Community Cloud](https://share.streamlit.io), create an app from this repo with the main file `app/streamlit_app.py`. Under *Advanced settings*, choose Python 3.11 and add these *Secrets*:
    ```toml
    DUCKDB_PATH = "md:mandi"
    MOTHERDUCK_TOKEN = "your token (use a read-only one if your MotherDuck plan offers it)"
    ```
-5. **Telegram (optional):** create a bot with [@BotFather](https://t.me/BotFather), create a public channel and add the bot as an admin. Then put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID=@yourchannelname` in the server's `.env`.
+5. **Telegram (optional):** create a bot with [@BotFather](https://t.me/BotFather), create a public channel and add the bot as an admin. Then put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID=@yourchannelname` in `.env`.
 
 Things to know:
+- If the Mac is off for more than two days, the 10:00 IST data check fails and GitHub emails you. The app shows the last prices loaded until the Mac is back.
 - Free Streamlit apps sleep after 12 hours without visitors, and the first visitor waits while it wakes. Open it before you send it to anyone.
-- GitHub turns off scheduled workflows in a public repo after 60 days with no commits, which would stop the daily data check (not the server's job). Push something at least every two months.
+- GitHub turns off scheduled workflows in a public repo after 60 days with no commits, which would stop the daily data check (not the Mac's job). Push something at least every two months.
 - Package versions are pinned. To upgrade DuckDB, change it in both `requirements.txt` and `app/requirements.txt`, and check first that MotherDuck supports the new version.
 
 ## Design decisions
