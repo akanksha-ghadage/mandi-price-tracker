@@ -1,0 +1,28 @@
+# The daily job always loads today's prices for all of India (about 16,000 rows).
+# These settings only control the backfill of past prices and which alerts get sent.
+# Crop names must match Agmarknet's spelling exactly (checked Dec 2026: Onion, Tomato,
+# Potato, Soyabean, Cotton, Wheat and "Green Chilli" all work).
+
+backfill:
+  days: 60
+  states:
+    - Maharashtra
+  commodities:
+    - Onion
+    - Tomato
+    - Potato
+    - Soyabean
+    - Cotton
+
+alerts:
+  states:
+    - Maharashtra
+  commodities:
+    - Onion
+    - Tomato
+    - Potato
+    - Soyabean
+    - Cotton
+  max_alerts_per_message: 20
+
+# The alert rule itself (how big a move counts) is in dbt/dbt_project.yml under vars.

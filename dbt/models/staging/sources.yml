@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Tables written by the Python loaders in pipeline/.
+    tables:
+      - name: mandi_prices
+        description: >
+          One row per price report, exactly as the data.gov.in API returned it. Every
+          column is text so nothing is lost on load. Written by pipeline/ingest_today.py
+          (source_dataset = 'current') and pipeline/backfill.py ('history').
+        config:
+          loaded_at_field: loaded_at
+          freshness:
+            warn_after: {count: 30, period: hour}
+            error_after: {count: 54, period: hour}
