@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
-# The daily job on the Mumbai server. cron runs it at 02:30 UTC (08:00 IST):
-#   30 2 * * * $HOME/mandi-price-tracker/deploy/daily.sh >> $HOME/mandi-price-tracker/logs/daily.log 2>&1
-# It runs on a server in India because data.gov.in refuses connections from abroad.
+# The daily job: load today's prices, reload the last 7 days, rebuild the models, send alerts.
+# On this project's Mac, launchd runs it at 08:00 IST and at login (deploy/install_mac_schedule.sh).
+# It has to run from India: data.gov.in refuses connections from abroad, so GitHub Actions can't.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export DUCKDB_PATH="${DUCKDB_PATH:-md:mandi}"
-echo "=== $(date -u '+%Y-%m-%d %H:%M UTC') ==="
+echo "=== started $(date '+%Y-%m-%d %H:%M %Z') ==="
 
-# Pick up any code pushed to GitHub since yesterday.
-git pull --ff-only --quiet
-.venv/bin/pip install --quiet -r requirements.txt
+# Just after the Mac wakes, Wi-Fi can take a minute to reconnect.
+for _ in $(seq 1 24); do
+  curl -s -m 5 -o /dev/null https://api.data.gov.in/ && break
+  sleep 5
+done
 
-# Reload the last 7 days of history: fills in any day a run missed,
+# Reload the last 7 days of history: fills in days the Mac was off,
 # and the history dataset arrives a day or two late.
 .venv/bin/python -m pipeline.backfill --days 7
 
 # Today's prices for all of India, then dbt build and tests, then Telegram alerts.
 .venv/bin/python -m pipeline.run_all
+
+echo "=== finished $(date '+%H:%M') ==="

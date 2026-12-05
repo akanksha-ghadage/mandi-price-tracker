@@ -29,8 +29,12 @@ models:
 seeds:
   mandi:
     +schema: staging
-    +column_types:
-      source_state: varchar
-      state: varchar
-      source_district: varchar
-      district: varchar
+    state_name_map:
+      +column_types:
+        source_state: varchar
+        state: varchar
+    district_name_map:
+      +column_types:
+        state: varchar
+        source_district: varchar
+        district: varchar

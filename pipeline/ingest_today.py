@@ -30,7 +30,9 @@ def main(argv=None) -> None:
     con.close()
 
     dates = Counter(r["arrival_date"] for r in rows)
-    print(f"Loaded {loaded:,} price reports. Arrival dates: {dict(dates.most_common(3))}")
+    copies = len(rows) - loaded
+    note = f" ({copies:,} duplicate rows in the feed dropped)" if copies else ""
+    print(f"Loaded {loaded:,} price reports{note}. Arrival dates: {dict(dates.most_common(3))}")
 
 
 if __name__ == "__main__":
