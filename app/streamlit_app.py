@@ -4,7 +4,7 @@
 
 Reads the tables dbt builds in the `marts` schema. Locally it uses data/mandi.duckdb.
 On Streamlit Community Cloud, add DUCKDB_PATH = "md:mandi" and MOTHERDUCK_TOKEN to the
-app's Secrets so it reads the cloud copy that GitHub Actions updates every morning.
+app's Secrets so it reads the cloud copy that the daily job updates every morning.
 """
 from __future__ import annotations
 

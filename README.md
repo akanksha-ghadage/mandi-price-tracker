@@ -1,6 +1,6 @@
 # 🌾 Mandi Price Tracker
 
-**Live app:** _add your Streamlit link here_ · **Daily alerts:** _add your Telegram channel here_
+**Live app:** [mandi-price-tracker-akanksha-ghadage.streamlit.app](https://mandi-price-tracker-akanksha-ghadage.streamlit.app/)
 
 Find the mandi paying the most for your crop today, see how prices are moving, and get an alert when a price jumps or crashes.
 
