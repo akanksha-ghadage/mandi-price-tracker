@@ -4,7 +4,7 @@
 
 Find the mandi paying the most for your crop today, see how prices are moving, and get an alert when a price jumps or crashes.
 
-<!-- Add a short GIF of the app here, e.g. ![The app](docs/app.gif). Recruiters see it even when the app is asleep. -->
+![The app: best-paying mandis for onion in Maharashtra](docs/app.png)
 
 ## The problem
 
