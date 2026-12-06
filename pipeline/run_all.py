@@ -2,7 +2,7 @@
 
     python -m pipeline.run_all
 
-GitHub Actions runs exactly this every morning.
+deploy/daily.sh runs this every morning.
 """
 from __future__ import annotations
 
