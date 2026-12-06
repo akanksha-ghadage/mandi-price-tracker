@@ -65,10 +65,13 @@ class DataGovClient:
                     raise ApiError(f"HTTP {response.status_code}: check DATA_GOV_API_KEY")
                 if response.status_code == 200:
                     data = response.json()  # raises ValueError on an empty or HTML reply
-                    if str(data.get("status", "ok")).lower() == "error":
-                        raise ApiError(f"API error: {data.get('message')}")
-                    return data
-                last_error = ApiError(f"HTTP {response.status_code}: {response.text[:200]}")
+                    if str(data.get("status", "ok")).lower() != "error":
+                        return data
+                    # data.gov.in passes on its own outages this way, e.g. a "503 Service
+                    # Unavailable" page as the message, so wait and ask again.
+                    last_error = ApiError(f"API error: {str(data.get('message'))[:200]}")
+                else:
+                    last_error = ApiError(f"HTTP {response.status_code}: {response.text[:200]}")
             except (requests.RequestException, ValueError) as exc:
                 last_error = exc
             if attempt < self.max_retries:

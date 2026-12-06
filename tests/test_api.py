@@ -86,6 +86,31 @@ def test_retries_an_empty_reply(monkeypatch):
     assert len(session.calls) == 2
 
 
+def test_retries_an_outage_reported_as_an_error_reply(monkeypatch):
+    # Seen on 6 Dec 2026: HTTP 200 with status "error" and a 503 page as the message
+    monkeypatch.setattr(api.time, "sleep", lambda _: None)
+    outage = FakeResponse({"status": "error", "message": "<html><body><h1>503 Service Unavailable</h1>"})
+    session = FakeSession([outage, page([{"state": "A"}], 1)])
+    client = DataGovClient("key", session=session)
+
+    assert len(list(client.iter_records("resource"))) == 1
+    assert len(session.calls) == 2
+
+
+def test_gives_up_after_max_retries(monkeypatch):
+    monkeypatch.setattr(api.time, "sleep", lambda _: None)
+    outage = FakeResponse({"status": "error", "message": "503 Service Unavailable"})
+    session = FakeSession([outage] * 3)
+    client = DataGovClient("key", max_retries=3, session=session)
+
+    try:
+        list(client.iter_records("resource"))
+        raise AssertionError("expected ApiError")
+    except api.ApiError as exc:
+        assert "Gave up after 3 attempts" in str(exc) and "503" in str(exc)
+    assert len(session.calls) == 3
+
+
 def test_bad_key_fails_fast(monkeypatch):
     monkeypatch.setattr(api.time, "sleep", lambda _: None)
     session = FakeSession([FakeResponse({"message": "Invalid key"}, status_code=403)])
