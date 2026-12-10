@@ -19,8 +19,8 @@ DBT_DIR = settings.PROJECT_ROOT / "dbt"
 def run_dbt(args: List[str]) -> int:
     env = os.environ.copy()
     env["DUCKDB_PATH"] = settings.db_path()  # absolute path or md:<name>
-    dbt_exe = Path(sys.executable).parent / "dbt"
-    command = [str(dbt_exe) if dbt_exe.exists() else "dbt", *args,
+    # Use the active interpreter so a moved checkout cannot leave a stale dbt launcher.
+    command = [sys.executable, "-c", "from dbt.cli.main import cli; cli()", *args,
                "--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR)]
     return subprocess.call(command, env=env, cwd=DBT_DIR)
 
