@@ -162,7 +162,6 @@ That is a drop against the mandi's own recent price, not proof of a wider crash.
 - [ ] Power BI version of the dashboard (`.pbix` and screenshots in `powerbi/`)
 - [ ] "Nearby mandis" by distance, using district or mandi coordinates
 - [ ] Hindi and Marathi labels
-- [ ] Findings write-up and LinkedIn post
 - [ ] A/B test two alert formats on the Telegram channel
 
 ## Credits
