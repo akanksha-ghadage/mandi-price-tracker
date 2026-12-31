@@ -4,7 +4,7 @@
 
 Find the mandi paying the most for your crop today, see how prices are moving, and get an alert when a price jumps or crashes.
 
-<!-- Add a short GIF of the app here, e.g. ![The app](docs/app.gif). Recruiters see it even when the app is asleep. -->
+![The app, showing which mandis pay the most for a crop](docs/app.png)
 
 ## The problem
 
@@ -80,7 +80,6 @@ Prices are in ₹ per quintal (100 kg). The *modal price* is the price most trad
 | The same report loaded twice or from both datasets | | Keep the most recent load |
 | Impossible prices | zero, or minimum above maximum | Flagged `is_valid_price = false`, left out of the marts, and a test warns if they pass 5% |
 | Several varieties of a crop at one mandi on one day | Onion "Red" and "Local" | The signals use the median across varieties |
-| _Add what you find_ | | |
 
 ## Data model
 
@@ -154,15 +153,24 @@ Things to know:
 
 ## Findings
 
-_Write up one question you answered with the data, for example: "How much more could an onion farmer in Nashik earn by selling at the best mandi in the district instead of the lowest-paying one?" Give the number, its limits (transport cost, quality grades), and what you'd recommend._
+**Onion at Lasalgaon, early December 2026.** From 3 to 5 December the app showed onion at Lasalgaon, in Nashik district, selling 27% to 32% below its own median of the previous 30 days.
+
+That is a drop against the mandi's own recent price, not proof of a wider crash. The figures don't include transport cost or differences in quality, so compare nearby mandis before deciding where to sell.
 
 ## Next steps
 
 - [ ] Power BI version of the dashboard (`.pbix` and screenshots in `powerbi/`)
 - [ ] "Nearby mandis" by distance, using district or mandi coordinates
 - [ ] Hindi and Marathi labels
-- [ ] Findings write-up and LinkedIn post
 - [ ] A/B test two alert formats on the Telegram channel
+
+## Contributing
+
+Help is welcome, including from first-time contributors. Read [CONTRIBUTING.md](CONTRIBUTING.md) or pick a [good first issue](https://github.com/akanksha-ghadage/mandi-price-tracker/labels/good%20first%20issue).
+
+## Licence
+
+Code is under the [MIT licence](LICENSE). The price data has its own licence, below.
 
 ## Credits
 
