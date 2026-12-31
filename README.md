@@ -63,6 +63,8 @@ Two datasets from the Ministry of Agriculture & Farmers Welfare, both via the da
 | [Current Daily Price of Various Commodities from Various Markets (Mandi)](https://data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi) | Daily load | ~16,000 rows a day, all India |
 | [Variety-wise Daily Market Prices Data of Commodity](https://www.data.gov.in/resource/variety-wise-daily-market-prices-data-commodity) | Backfill of past prices | 83M+ rows since 2006 |
 
+A cleaned copy of the prices is on Kaggle: [India Mandi Prices](https://www.kaggle.com/datasets/akankshaghadage/india-mandi-prices-cleaned-daily-crops-2026).
+
 Prices are in ₹ per quintal (100 kg). The *modal price* is the price most trades happened at that day.
 
 **Problems found in the data, and how the pipeline handles them**
