@@ -153,7 +153,9 @@ Things to know:
 
 ## Findings
 
-_Write up one question you answered with the data, for example: "How much more could an onion farmer in Nashik earn by selling at the best mandi in the district instead of the lowest-paying one?" Give the number, its limits (transport cost, quality grades), and what you'd recommend._
+**Onion at Lasalgaon, early December 2026.** From 3 to 5 December the app showed onion at Lasalgaon, in Nashik district, selling 27% to 32% below its own median of the previous 30 days.
+
+That is a drop against the mandi's own recent price, not proof of a wider crash. The figures don't include transport cost or differences in quality, so compare nearby mandis before deciding where to sell.
 
 ## Next steps
 
