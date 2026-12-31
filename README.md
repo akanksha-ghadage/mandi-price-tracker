@@ -164,6 +164,14 @@ That is a drop against the mandi's own recent price, not proof of a wider crash.
 - [ ] Hindi and Marathi labels
 - [ ] A/B test two alert formats on the Telegram channel
 
+## Contributing
+
+Help is welcome, including from first-time contributors. Read [CONTRIBUTING.md](CONTRIBUTING.md) or pick a [good first issue](https://github.com/akanksha-ghadage/mandi-price-tracker/labels/good%20first%20issue).
+
+## Licence
+
+Code is under the [MIT licence](LICENSE). The price data has its own licence, below.
+
 ## Credits
 
 Price data: Agmarknet, Ministry of Agriculture & Farmers Welfare, Government of India, published on data.gov.in under the Government Open Data License – India.
