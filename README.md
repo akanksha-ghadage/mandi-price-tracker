@@ -80,7 +80,6 @@ Prices are in ₹ per quintal (100 kg). The *modal price* is the price most trad
 | The same report loaded twice or from both datasets | | Keep the most recent load |
 | Impossible prices | zero, or minimum above maximum | Flagged `is_valid_price = false`, left out of the marts, and a test warns if they pass 5% |
 | Several varieties of a crop at one mandi on one day | Onion "Red" and "Local" | The signals use the median across varieties |
-| _Add what you find_ | | |
 
 ## Data model
 
